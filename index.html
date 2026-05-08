@@ -1,0 +1,1015 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<meta name="description" content="SkinRate – KI analysiert deine Haut kostenlos. Haut-Score, Skincare-Routine & Produktempfehlungen."/>
+<title>SkinRate – Dein KI Haut-Score</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=Playfair+Display:ital,wght@0,700;0,800;1,700&display=swap" rel="stylesheet"/>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;}
+:root{
+  --bg:#f9f8f6;--white:#ffffff;--text:#111111;--muted:#6b7280;
+  --light:#f3f4f6;--border:#e5e7eb;--border2:#d1d5db;
+  --green:#16a34a;--green-l:#dcfce7;--red:#dc2626;--red-l:#fee2e2;
+  --yellow:#d97706;--yellow-l:#fef3c7;--blue:#2563eb;--blue-l:#dbeafe;
+  --indigo:#4f46e5;--indigo-l:#eef2ff;--rose:#e11d48;--rose-l:#fff1f2;
+}
+html{scroll-behavior:smooth;}
+body{background:var(--bg);color:var(--text);font-family:'Inter',sans-serif;min-height:100vh;font-size:15px;line-height:1.6;}
+
+/* NAV */
+nav{display:flex;align-items:center;justify-content:space-between;padding:0 28px;height:60px;background:var(--white);border-bottom:1px solid var(--border);position:sticky;top:0;z-index:100;gap:10px;}
+.logo{font-family:'Playfair Display',serif;font-size:20px;font-weight:800;cursor:pointer;letter-spacing:-0.5px;}
+.logo span{color:var(--indigo);}
+.nav-tabs{display:flex;gap:2px;overflow-x:auto;-webkit-overflow-scrolling:touch;}
+.nav-tab{padding:6px 12px;border-radius:8px;border:none;cursor:pointer;background:transparent;color:var(--muted);font-weight:500;font-size:13px;font-family:'Inter',sans-serif;white-space:nowrap;transition:all .15s;}
+.nav-tab:hover{background:var(--light);color:var(--text);}
+.nav-tab.active{background:var(--text);color:white;}
+.section{display:none;}.section.active{display:block;}
+
+/* BUTTONS */
+.btn{display:inline-flex;align-items:center;gap:7px;padding:12px 24px;border-radius:10px;border:none;background:var(--text);color:white;font-size:14px;font-weight:600;cursor:pointer;font-family:'Inter',sans-serif;transition:all .15s;white-space:nowrap;}
+.btn:hover{opacity:.88;}.btn:disabled{opacity:.45;cursor:not-allowed;}
+.btn-out{display:inline-flex;align-items:center;gap:7px;padding:11px 20px;border-radius:10px;border:1.5px solid var(--border2);background:var(--white);color:var(--text);font-size:14px;font-weight:600;cursor:pointer;font-family:'Inter',sans-serif;transition:all .15s;}
+.btn-out:hover{border-color:var(--text);}
+.btn-indigo{background:var(--indigo);}
+.btn-indigo:hover{background:#4338ca;}
+
+/* INPUTS */
+input,textarea,select{width:100%;padding:11px 14px;border-radius:10px;border:1.5px solid var(--border);background:var(--white);color:var(--text);font-size:14px;font-family:'Inter',sans-serif;outline:none;transition:border-color .15s;}
+input:focus,textarea:focus{border-color:var(--indigo);}
+textarea{resize:vertical;line-height:1.6;}
+
+/* CARDS */
+.card{background:var(--white);border:1px solid var(--border);border-radius:18px;padding:22px;}
+.card-sm{background:var(--white);border:1px solid var(--border);border-radius:14px;padding:16px;}
+
+/* ═══ HERO ══════════════════════════════════════════════════════════ */
+.hero{max-width:1080px;margin:0 auto;padding:64px 28px 48px;display:grid;grid-template-columns:1fr 1fr;gap:56px;align-items:center;}
+@media(max-width:720px){.hero{grid-template-columns:1fr;padding:36px 18px 32px;gap:32px;}}
+.hero h1{font-family:'Playfair Display',serif;font-size:clamp(34px,5vw,54px);font-weight:800;line-height:1.1;letter-spacing:-1px;margin-bottom:18px;}
+.hero h1 em{font-style:italic;color:var(--indigo);}
+.hero p{font-size:16px;color:var(--muted);line-height:1.7;margin-bottom:28px;max-width:400px;}
+.hero-badges{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:28px;}
+.badge{display:inline-flex;align-items:center;gap:5px;padding:5px 12px;border-radius:99px;background:var(--light);color:var(--muted);font-size:12px;font-weight:600;border:1px solid var(--border);}
+.upload-box{background:var(--white);border:1px solid var(--border);border-radius:22px;padding:28px;box-shadow:0 2px 20px rgba(0,0,0,.06);}
+.upload-zone{border:2px dashed var(--border2);border-radius:14px;padding:32px 20px;text-align:center;cursor:pointer;transition:all .2s;background:var(--bg);}
+.upload-zone:hover,.upload-zone.drag{border-color:var(--indigo);background:var(--indigo-l);}
+.u-icon{font-size:42px;margin-bottom:10px;}
+.u-title{font-weight:700;font-size:15px;margin-bottom:4px;}
+.u-sub{font-size:13px;color:var(--muted);margin-bottom:18px;}
+.u-btns{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;}
+.u-privacy{font-size:11px;color:var(--muted);margin-top:12px;display:flex;align-items:center;justify-content:center;gap:4px;}
+.err{padding:11px 14px;border-radius:10px;background:var(--red-l);color:var(--red);font-size:13px;margin-top:12px;display:none;border:1px solid #fca5a5;}
+
+/* FREEMIUM */
+.freemium{background:var(--indigo-l);border:1px solid #c7d2fe;border-radius:14px;padding:14px 20px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:12px 28px;}
+@media(max-width:720px){.freemium{margin:12px 18px;}}
+
+/* ═══ LOADING ════════════════════════════════════════════════════════ */
+#loading-view{display:none;text-align:center;padding:90px 28px;}
+#lp{width:96px;height:96px;border-radius:50%;object-fit:cover;border:3px solid var(--border);margin-bottom:24px;}
+.spinner{display:flex;justify-content:center;gap:7px;margin-bottom:20px;}
+.sd{width:9px;height:9px;border-radius:50%;background:var(--indigo);animation:sp 1.2s ease-in-out infinite alternate;}
+.sd:nth-child(2){animation-delay:.2s;}.sd:nth-child(3){animation-delay:.4s;}
+@keyframes sp{from{transform:scale(1);opacity:.2}to{transform:scale(1.6);opacity:1}}
+
+/* ═══ RESULT ═════════════════════════════════════════════════════════ */
+#result-view{max-width:940px;margin:0 auto;padding:36px 28px 80px;display:none;}
+@media(max-width:720px){#result-view{padding:24px 16px 60px;}}
+.result-hdr{display:flex;gap:16px;align-items:center;flex-wrap:wrap;margin-bottom:24px;}
+.r-avatar{width:68px;height:68px;border-radius:50%;object-fit:cover;border:2px solid var(--border);flex-shrink:0;}
+.r-title{font-family:'Playfair Display',serif;font-size:22px;font-weight:800;letter-spacing:-0.5px;}
+.r-sub{font-size:13px;color:var(--muted);margin-top:2px;}
+.r-btns{display:flex;gap:8px;flex-wrap:wrap;margin-left:auto;}
+.r-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:20px;}
+@media(max-width:600px){.r-grid{grid-template-columns:1fr;}}
+.score-num{font-family:'Playfair Display',serif;font-size:78px;font-weight:800;line-height:1;letter-spacing:-3px;}
+.m-row{margin-bottom:12px;}
+.m-top{display:flex;justify-content:space-between;margin-bottom:4px;}
+.m-lbl{font-size:12px;color:var(--muted);font-weight:500;}
+.m-val{font-size:12px;font-weight:700;}
+.m-bar{height:5px;background:var(--light);border-radius:99px;overflow:hidden;}
+.m-fill{height:100%;border-radius:99px;transition:width 1.2s cubic-bezier(.34,1.56,.64,1);width:0;}
+.col-lbl{font-size:10px;font-weight:700;letter-spacing:1px;margin-bottom:7px;}
+.col-item{font-size:13px;color:var(--muted);margin-bottom:5px;}
+.rtabs{display:flex;gap:3px;background:var(--light);border-radius:10px;padding:3px;margin-bottom:18px;}
+.rtab{flex:1;padding:9px 6px;border-radius:7px;border:none;cursor:pointer;background:transparent;color:var(--muted);font-weight:600;font-size:12px;font-family:'Inter',sans-serif;transition:all .15s;}
+.rtab.active{background:var(--white);color:var(--text);box-shadow:0 1px 4px rgba(0,0,0,.08);}
+.tab-pane{display:none;}.tab-pane.active{display:block;}
+.rg2{display:grid;grid-template-columns:1fr 1fr;gap:14px;}
+@media(max-width:600px){.rg2{grid-template-columns:1fr;}}
+.step-row{display:flex;gap:10px;margin-bottom:11px;align-items:flex-start;}
+.snum{min-width:22px;height:22px;border-radius:50%;background:var(--text);color:white;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:700;flex-shrink:0;}
+.stext{font-size:13px;color:var(--muted);line-height:1.5;padding-top:3px;}
+.chip{display:inline-block;padding:5px 12px;border-radius:99px;background:var(--light);color:var(--text);font-size:12px;font-weight:500;margin:3px;}
+.prod-row{display:flex;align-items:center;gap:12px;text-decoration:none;color:inherit;padding:14px 16px;border-radius:14px;border:1px solid var(--border);background:var(--white);margin-bottom:10px;transition:all .15s;}
+.prod-row:hover{border-color:var(--indigo);box-shadow:0 2px 10px rgba(0,0,0,.06);}
+.prod-badge{font-size:10px;padding:2px 7px;border-radius:99px;background:var(--light);color:var(--muted);font-weight:600;margin-left:6px;}
+.aff{font-size:11px;color:var(--muted);text-align:center;margin-top:10px;}
+
+/* ═══ PAYWALL ════════════════════════════════════════════════════════ */
+.pw-wrap{max-width:460px;margin:60px auto;padding:0 20px;text-align:center;}
+.pw-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:22px 0;}
+.pw-card{border:2px solid var(--border);border-radius:18px;padding:20px;cursor:pointer;transition:all .2s;}
+.pw-card.on{border-color:var(--indigo);background:var(--indigo-l);}
+.pw-price{font-family:'Playfair Display',serif;font-size:30px;font-weight:800;color:var(--indigo);}
+
+/* ═══ SCANNER ════════════════════════════════════════════════════════ */
+.sc-wrap{max-width:800px;margin:0 auto;padding:36px 28px 80px;}
+@media(max-width:720px){.sc-wrap{padding:28px 16px 60px;}}
+.sc-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:24px;}
+@media(max-width:600px){.sc-grid{grid-template-columns:1fr;}}
+.sc-box{border:2px dashed var(--border2);border-radius:18px;padding:28px;text-align:center;cursor:pointer;transition:all .2s;background:var(--light);}
+.sc-box:hover{border-color:var(--indigo);background:var(--indigo-l);}
+.sc-icon{font-size:38px;margin-bottom:10px;}
+
+/* ═══ QUIZ ═══════════════════════════════════════════════════════════ */
+.qz-wrap{max-width:580px;margin:0 auto;padding:36px 24px 80px;}
+.qz-q{font-family:'Playfair Display',serif;font-size:22px;font-weight:700;margin-bottom:22px;line-height:1.3;}
+.qz-opts{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+@media(max-width:500px){.qz-opts{grid-template-columns:1fr;}}
+.qz-opt{border:2px solid var(--border);border-radius:14px;padding:16px;cursor:pointer;transition:all .15s;text-align:left;background:var(--white);}
+.qz-opt:hover{border-color:var(--indigo);background:var(--indigo-l);}
+.qpbar{display:flex;gap:5px;margin-bottom:28px;}
+.qp{flex:1;height:4px;border-radius:99px;background:var(--light);}
+.qp.on{background:var(--indigo);}
+
+/* ═══ TRACKER ════════════════════════════════════════════════════════ */
+.ba-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:22px;}
+@media(max-width:500px){.ba-grid{grid-template-columns:1fr;}}
+.ba-slot{border:2px dashed var(--border2);border-radius:18px;min-height:155px;display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:pointer;transition:all .2s;background:var(--light);}
+.ba-slot:hover{border-color:var(--indigo);}
+.ba-slot img{width:100%;height:148px;object-fit:cover;border-radius:14px;}
+.ch-wrap{display:flex;align-items:flex-end;height:120px;gap:5px;padding:14px 14px 10px;}
+.ch-bar{width:60%;border-radius:4px 4px 0 0;min-height:4px;}
+.ch-col{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;min-width:0;}
+.tr-scroll{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px;margin-bottom:18px;}
+.tr-card{background:var(--white);border:1px solid var(--border);border-radius:14px;min-width:100px;flex-shrink:0;padding:12px;}
+
+/* ═══ INGREDIENTS ════════════════════════════════════════════════════ */
+.ing-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(148px,1fr));gap:11px;}
+.ing-card{background:var(--white);border:1px solid var(--border);border-radius:16px;padding:14px;text-align:center;transition:all .2s;cursor:default;}
+.ing-card:hover{border-color:var(--indigo);transform:translateY(-2px);box-shadow:0 3px 12px rgba(0,0,0,.07);}
+.ing-ring{position:relative;width:56px;height:56px;margin:0 auto 8px;}
+.ing-ring svg{transform:rotate(-90deg);}
+.ing-rnum{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:14px;font-family:'Playfair Display',serif;}
+.ing-name{font-weight:700;font-size:12px;margin-bottom:4px;line-height:1.3;}
+.ing-desc{font-size:10px;color:var(--muted);line-height:1.5;margin-bottom:6px;}
+.ing-tag{display:inline-block;padding:2px 8px;border-radius:99px;font-size:10px;font-weight:700;}
+.fil-row{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:18px;}
+.fil-btn{padding:6px 14px;border-radius:99px;border:1.5px solid var(--border);background:var(--white);color:var(--muted);font-size:12px;font-weight:600;cursor:pointer;transition:all .15s;font-family:'Inter',sans-serif;}
+.fil-btn.on{background:var(--text);color:white;border-color:var(--text);}
+
+/* ═══ TIPS ═══════════════════════════════════════════════════════════ */
+.tips-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:14px;margin-bottom:32px;}
+.tip-card{background:var(--white);border:1px solid var(--border);border-radius:18px;padding:20px;}
+.rt-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px;}
+.rt-card{background:var(--white);border:1px solid var(--border);border-radius:18px;padding:18px;}
+
+/* ═══ BLOG ═══════════════════════════════════════════════════════════ */
+.blog-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:16px;}
+.blog-card{background:var(--white);border:1px solid var(--border);border-radius:18px;overflow:hidden;cursor:pointer;transition:all .2s;}
+.blog-card:hover{border-color:#c7d2fe;box-shadow:0 4px 14px rgba(0,0,0,.07);transform:translateY(-2px);}
+.blog-thumb{height:120px;display:flex;align-items:center;justify-content:center;font-size:50px;}
+.blog-body{padding:16px;}
+.blog-tag{font-size:10px;color:var(--indigo);font-weight:700;letter-spacing:1.5px;text-transform:uppercase;margin-bottom:5px;}
+.blog-title{font-weight:700;font-size:14px;margin-bottom:5px;line-height:1.3;}
+.blog-exc{font-size:12px;color:var(--muted);line-height:1.6;}
+
+/* ═══ EMAIL ══════════════════════════════════════════════════════════ */
+.email-box{background:linear-gradient(135deg,#fff8f5,#f0f9ff);border:1px solid var(--border);border-radius:20px;padding:26px;text-align:center;max-width:460px;margin:24px auto 0;}
+.email-row{display:flex;gap:8px;margin-top:14px;}
+
+/* ═══ LEGAL ══════════════════════════════════════════════════════════ */
+.legal-wrap{max-width:740px;margin:0 auto;padding:40px 28px 80px;}
+.legal-wrap h1{font-family:'Playfair Display',serif;font-size:34px;font-weight:800;margin-bottom:8px;letter-spacing:-0.5px;}
+.legal-wrap h2{font-weight:700;font-size:17px;margin:26px 0 9px;}
+.legal-wrap p{font-size:14px;color:var(--muted);line-height:1.8;margin-bottom:11px;}
+.legal-wrap a{color:var(--indigo);}
+
+/* ═══ COMMONS ════════════════════════════════════════════════════════ */
+.si{max-width:900px;margin:0 auto;padding:36px 28px 80px;}
+@media(max-width:720px){.si{padding:28px 16px 60px;}}
+.s-title{font-family:'Playfair Display',serif;font-size:30px;font-weight:800;margin-bottom:7px;letter-spacing:-0.5px;}
+.s-sub{color:var(--muted);font-size:14px;margin-bottom:26px;}
+.empty{text-align:center;padding:56px 24px;}
+.hist-strip{max-width:480px;margin:22px auto 0;padding:0 28px;}
+.hist-row{display:flex;gap:7px;overflow-x:auto;padding-bottom:4px;}
+.hist-item{background:var(--white);border:1px solid var(--border);border-radius:12px;min-width:72px;text-align:center;padding:9px;flex-shrink:0;}
+
+/* FOOTER */
+footer{background:var(--white);border-top:1px solid var(--border);padding:24px 28px;}
+.fi{max-width:1080px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;}
+.fl{font-family:'Playfair Display',serif;font-size:17px;font-weight:800;}
+.fl span{color:var(--indigo);}
+.flinks{display:flex;gap:18px;flex-wrap:wrap;}
+.flinks a{font-size:13px;color:var(--muted);text-decoration:none;cursor:pointer;transition:color .15s;}
+.flinks a:hover{color:var(--text);}
+.fc{font-size:11px;color:var(--muted);width:100%;text-align:center;margin-top:6px;}
+
+.fade{animation:fi .3s ease;}
+@keyframes fi{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}}
+.mt12{margin-top:12px;}.mt20{margin-top:20px;}.tc{text-align:center;}
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="logo" onclick="goHome()">Skin<span>Rate</span></div>
+  <div class="nav-tabs">
+    <button class="nav-tab active" onclick="showSection('analyze')">✨ Analyse</button>
+    <button class="nav-tab" onclick="showSection('scanner')">📷 Scanner</button>
+    <button class="nav-tab" onclick="showSection('quiz')">🎯 Quiz</button>
+    <button class="nav-tab" onclick="showSection('tracker')">📈 Tracker</button>
+    <button class="nav-tab" onclick="showSection('ingredients')">🧪 Ingredients</button>
+    <button class="nav-tab" onclick="showSection('tips')">💡 Tipps</button>
+    <button class="nav-tab" onclick="showSection('blog')">📝 Blog</button>
+  </div>
+</nav>
+
+<!-- ANALYZE -->
+<div id="analyze" class="section active">
+  <div id="home-view">
+    <div id="freemiumBar" class="freemium" style="display:none">
+      <p style="font-size:14px;color:var(--indigo);font-weight:500">Noch <strong id="analysesLeft">0</strong> kostenlose Analysen übrig.</p>
+      <button class="btn btn-indigo" onclick="showPaywall()" style="padding:8px 16px;font-size:13px">Premium →</button>
+    </div>
+    <div class="hero">
+      <div>
+        <div class="hero-badges">
+          <span class="badge">🤖 KI-gestützt</span>
+          <span class="badge">🔒 Privat & sicher</span>
+          <span class="badge">⚡ Sofort-Ergebnis</span>
+          <span class="badge">🆓 3x kostenlos</span>
+        </div>
+        <h1>Deine Haut.<br>Bewertet von <em>KI.</em></h1>
+        <p>Selfie hochladen → Haut-Score erhalten → Persönliche Skincare-Routine & Produktempfehlungen in Sekunden.</p>
+        <div style="display:flex;gap:10px;flex-wrap:wrap">
+          <button class="btn" onclick="document.getElementById('fileInput').click()">📸 Jetzt analysieren</button>
+          <button class="btn-out" onclick="showSection('quiz')">🎯 Zum Quiz</button>
+        </div>
+      </div>
+      <div class="upload-box">
+        <h3 style="font-weight:700;font-size:15px;margin-bottom:4px">Selfie hochladen</h3>
+        <p style="font-size:13px;color:var(--muted);margin-bottom:18px">3 kostenlose Analysen · Kein Account nötig</p>
+        <div class="upload-zone" id="dropzone" onclick="document.getElementById('fileInput').click()" ondrop="handleDrop(event)" ondragover="event.preventDefault();this.classList.add('drag')" ondragleave="this.classList.remove('drag')">
+          <div class="u-icon">📸</div>
+          <div class="u-title">Foto hier reinziehen</div>
+          <div class="u-sub">oder klicken · JPG, PNG, WebP, HEIC</div>
+          <div class="u-btns">
+            <button class="btn" onclick="event.stopPropagation();document.getElementById('fileInput').click()" style="padding:10px 20px">📂 Foto wählen</button>
+            <button class="btn-out" onclick="event.stopPropagation();document.getElementById('camInput').click()" style="padding:10px 18px">📷 Kamera</button>
+          </div>
+          <div class="u-privacy">🔒 Foto wird nicht gespeichert</div>
+        </div>
+        <div class="err" id="errorBox"></div>
+        <input type="file" id="fileInput" accept="image/*" style="display:none" onchange="handleFile(this.files[0]);this.value=''"/>
+        <input type="file" id="camInput" accept="image/*" capture="user" style="display:none" onchange="handleFile(this.files[0]);this.value=''"/>
+      </div>
+    </div>
+
+    <!-- EMAIL -->
+    <div style="max-width:1080px;margin:0 auto;padding:0 28px 36px">
+      <div class="email-box" id="emailCapture">
+        <div style="font-size:30px;margin-bottom:10px">🎁</div>
+        <h3 style="font-weight:700;font-size:17px;margin-bottom:5px">Gratis Glass Skin Guide</h3>
+        <p style="font-size:13px;color:var(--muted)">Trag dich ein & erhalte unseren kostenlosen Guide + wöchentliche Skincare-Tipps!</p>
+        <div class="email-row">
+          <input type="email" id="emailInput" placeholder="deine@email.de" style="flex:1"/>
+          <button class="btn" onclick="submitEmail()" style="padding:11px 18px;font-size:13px;white-space:nowrap">Sichern →</button>
+        </div>
+        <p style="font-size:11px;color:var(--muted);margin-top:8px">Kein Spam. Jederzeit abmeldbar.</p>
+      </div>
+    </div>
+
+    <!-- HISTORY -->
+    <div class="hist-strip" id="historyStrip" style="display:none">
+      <p style="font-size:11px;color:var(--muted);margin-bottom:8px;font-weight:600;letter-spacing:1px;text-transform:uppercase">Letzte Analysen</p>
+      <div class="hist-row" id="historyRow"></div>
+    </div>
+
+    <!-- FEATURES -->
+    <div style="max-width:1080px;margin:0 auto;padding:16px 28px 64px">
+      <h2 style="font-family:'Playfair Display',serif;font-size:28px;font-weight:800;margin-bottom:24px;letter-spacing:-0.5px">Was SkinRate kann ✨</h2>
+      <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:14px">
+        <div class="card"><div style="font-size:26px;margin-bottom:12px">🔬</div><div style="font-weight:700;font-size:14px;margin-bottom:5px">KI Hautanalyse</div><div style="font-size:13px;color:var(--muted)">Selfie hochladen & deinen Haut-Score erhalten.</div></div>
+        <div class="card"><div style="font-size:26px;margin-bottom:12px">📷</div><div style="font-weight:700;font-size:14px;margin-bottom:5px">Ingredient Scanner</div><div style="font-size:13px;color:var(--muted)">Produkt abfotografieren & sehen ob es zu dir passt.</div></div>
+        <div class="card"><div style="font-size:26px;margin-bottom:12px">📋</div><div style="font-weight:700;font-size:14px;margin-bottom:5px">Persönliche Routine</div><div style="font-size:13px;color:var(--muted)">Morgen & Abend Routine für deinen Hauttyp.</div></div>
+        <div class="card"><div style="font-size:26px;margin-bottom:12px">📈</div><div style="font-weight:700;font-size:14px;margin-bottom:5px">Fortschritts-Tracker</div><div style="font-size:13px;color:var(--muted)">Verfolge deine Haut mit Vorher/Nachher Fotos.</div></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- PAYWALL -->
+  <div id="paywall-view" style="display:none">
+    <div class="pw-wrap">
+      <div style="font-size:50px;margin-bottom:18px">✨</div>
+      <h2 style="font-family:'Playfair Display',serif;font-size:26px;font-weight:800;margin-bottom:10px">3 Gratis-Analysen aufgebraucht</h2>
+      <p style="color:var(--muted);font-size:14px;line-height:1.65">Hol dir Premium für unbegrenzte Analysen & alle Features.</p>
+      <div class="pw-grid">
+        <div class="pw-card" onclick="this.classList.toggle('on')">
+          <div class="pw-price">4,99€</div><div style="font-size:12px;color:var(--muted)">/Monat</div>
+          <div style="font-size:12px;color:var(--muted);margin-top:10px;line-height:1.8">✓ Unbegrenzte Analysen<br>✓ Vorher/Nachher<br>✓ Support</div>
+        </div>
+        <div class="pw-card on">
+          <div style="font-size:10px;color:var(--green);font-weight:700;margin-bottom:3px">SPARE 40%</div>
+          <div class="pw-price">2,99€</div><div style="font-size:12px;color:var(--muted)">/Monat (jährlich)</div>
+          <div style="font-size:12px;color:var(--muted);margin-top:10px;line-height:1.8">✓ Unbegrenzte Analysen<br>✓ Vorher/Nachher<br>✓ Exklusive Deals</div>
+        </div>
+      </div>
+      <button class="btn" style="width:100%;justify-content:center;padding:14px;margin-bottom:10px" onclick="alert('Folge @skinrate.de auf Instagram für Updates!')">Jetzt upgraden →</button>
+      <button class="btn-out" style="width:100%;justify-content:center" onclick="goHome()">← Zurück</button>
+    </div>
+  </div>
+
+  <!-- LOADING -->
+  <div id="loading-view">
+    <img id="lp" src="" alt=""/>
+    <div class="spinner"><div class="sd"></div><div class="sd"></div><div class="sd"></div></div>
+    <h2 style="font-family:'Playfair Display',serif;font-size:22px;font-weight:800;margin-bottom:6px">KI analysiert deine Haut…</h2>
+    <p style="color:var(--muted);font-size:14px">Hydration · Textur · Klarheit · Hauttyp · Routine</p>
+    <p style="font-size:12px;color:var(--muted);margin-top:14px">Dauert ca. 10–20 Sekunden</p>
+  </div>
+
+  <!-- RESULT -->
+  <div id="result-view">
+    <div class="result-hdr">
+      <img class="r-avatar" id="rAvatar" src="" alt=""/>
+      <div>
+        <div class="r-title">Dein Skin Report</div>
+        <div class="r-sub">Hauttyp erkannt: <strong id="rType"></strong></div>
+      </div>
+      <div class="r-btns">
+        <button class="btn" id="shareBtn" onclick="shareScore()" style="padding:9px 16px;font-size:13px">📲 Teilen</button>
+        <button class="btn-out" onclick="goHome()" style="padding:9px 14px;font-size:13px">🔄 Neu</button>
+      </div>
+    </div>
+
+    <div class="r-grid">
+      <div class="card">
+        <p style="font-size:11px;color:var(--muted);font-weight:600;letter-spacing:1px;text-transform:uppercase;margin-bottom:8px">Gesamt-Score</p>
+        <div style="display:flex;align-items:flex-end;gap:10px;margin-bottom:18px">
+          <div class="score-num" id="scoreNum">0</div>
+          <div style="padding-bottom:8px">
+            <div style="font-size:13px;color:var(--muted)">/100</div>
+            <div id="scoreLbl" style="font-size:13px;font-weight:700;color:var(--indigo)"></div>
+          </div>
+        </div>
+        <div class="m-row"><div class="m-top"><span class="m-lbl">💧 Hydration</span><span class="m-val" id="hVal" style="color:var(--blue)">0%</span></div><div class="m-bar"><div class="m-fill" id="hBar" style="background:var(--blue)"></div></div></div>
+        <div class="m-row"><div class="m-top"><span class="m-lbl">✨ Klarheit</span><span class="m-val" id="cVal" style="color:var(--indigo)">0%</span></div><div class="m-bar"><div class="m-fill" id="cBar" style="background:var(--indigo)"></div></div></div>
+        <div class="m-row"><div class="m-top"><span class="m-lbl">🌿 Textur</span><span class="m-val" id="tVal" style="color:var(--green)">0%</span></div><div class="m-bar"><div class="m-fill" id="tBar" style="background:var(--green)"></div></div></div>
+        <div class="m-row"><div class="m-top"><span class="m-lbl">🔆 Ebenmäßigkeit</span><span class="m-val" id="eVal" style="color:var(--rose)">0%</span></div><div class="m-bar"><div class="m-fill" id="eBar" style="background:var(--rose)"></div></div></div>
+      </div>
+      <div class="card">
+        <p style="font-size:11px;color:var(--muted);font-weight:600;letter-spacing:1px;text-transform:uppercase;margin-bottom:10px">KI Analyse</p>
+        <p id="summaryText" style="font-size:14px;color:var(--muted);line-height:1.7;margin-bottom:16px"></p>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+          <div><div class="col-lbl" style="color:var(--green)">✓ POSITIV</div><div id="posL"></div></div>
+          <div><div class="col-lbl" style="color:var(--red)">⚠ VERBESSERN</div><div id="conL"></div></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="rtabs">
+      <button class="rtab active" onclick="showTab('routine')">📋 Routine</button>
+      <button class="rtab" onclick="showTab('products')">🛒 Produkte</button>
+      <button class="rtab" onclick="showTab('tipstab')">💡 Tipps</button>
+    </div>
+
+    <div id="routine" class="tab-pane active">
+      <div class="rg2">
+        <div class="card"><h3 style="font-weight:700;font-size:14px;margin-bottom:14px">☀️ Morgenroutine</h3><div id="mSteps"></div></div>
+        <div class="card"><h3 style="font-weight:700;font-size:14px;margin-bottom:14px">🌙 Abendroutine</h3><div id="eSteps"></div></div>
+        <div class="card" style="grid-column:1/-1"><div style="font-weight:700;font-size:14px;margin-bottom:10px">🎯 Persönliche Tipps</div><div id="rTips"></div></div>
+      </div>
+    </div>
+    <div id="products" class="tab-pane">
+      <p style="font-size:13px;color:var(--muted);margin-bottom:12px">Ausgewählt für: <strong id="prodType"></strong></p>
+      <div id="prodList"></div>
+      <p class="aff">* Affiliate-Links – du zahlst keinen Cent mehr 🙏</p>
+    </div>
+    <div id="tipstab" class="tab-pane"><div class="tips-grid" id="rTipsGrid"></div></div>
+  </div>
+</div>
+
+<!-- SCANNER -->
+<div id="scanner" class="section">
+  <div class="sc-wrap">
+    <h2 class="s-title">📷 Ingredient Scanner</h2>
+    <p class="s-sub">Fotografiere die Inhaltsstoffliste eines Produkts – KI liest sie aus, bewertet sie für deinen Hauttyp und empfiehlt Alternativen.</p>
+    <div class="sc-grid">
+      <div class="sc-box" onclick="document.getElementById('scCam').click()">
+        <div class="sc-icon">📷</div>
+        <h3 style="font-weight:700;font-size:14px;margin-bottom:5px">Produkt abfotografieren</h3>
+        <p style="font-size:13px;color:var(--muted);margin-bottom:14px">Kamera öffnen & Zutatenliste fotografieren</p>
+        <button class="btn" onclick="event.stopPropagation();document.getElementById('scCam').click()" style="padding:10px 18px">Kamera öffnen</button>
+      </div>
+      <div class="sc-box" onclick="document.getElementById('scFile').click()">
+        <div class="sc-icon">🖼️</div>
+        <h3 style="font-weight:700;font-size:14px;margin-bottom:5px">Foto hochladen</h3>
+        <p style="font-size:13px;color:var(--muted);margin-bottom:14px">Bereits vorhandenes Foto hochladen</p>
+        <button class="btn-out" onclick="event.stopPropagation();document.getElementById('scFile').click()" style="padding:10px 18px">Datei wählen</button>
+      </div>
+    </div>
+    <input type="file" id="scCam" accept="image/*" capture="environment" style="display:none" onchange="runScanner(this.files[0]);this.value=''"/>
+    <input type="file" id="scFile" accept="image/*" style="display:none" onchange="runScanner(this.files[0]);this.value=''"/>
+
+    <div class="card" style="margin-bottom:20px">
+      <p style="font-weight:700;font-size:14px;margin-bottom:10px">✍️ Oder Inhaltsstoffe manuell eingeben</p>
+      <textarea id="manIng" placeholder="Aqua, Niacinamide 10%, Zinc PCA, Alcohol Denat., Glycerin, Fragrance…" style="min-height:80px;margin-bottom:12px"></textarea>
+      <button class="btn" id="manBtn" onclick="runScannerManual()">🔍 Analysieren</button>
+    </div>
+
+    <div class="card" style="margin-bottom:24px">
+      <p style="font-weight:700;font-size:14px;margin-bottom:12px">👤 Dein Hauttyp</p>
+      <div style="display:flex;gap:8px;flex-wrap:wrap">
+        <button class="fil-btn on" id="stO" onclick="setST('oily')">💧 Ölig</button>
+        <button class="fil-btn" id="stD" onclick="setST('dry')">🌵 Trocken</button>
+        <button class="fil-btn" id="stN" onclick="setST('normal')">✨ Normal</button>
+        <button class="fil-btn" id="stS" onclick="setST('sensitive')">🌸 Sensitiv</button>
+      </div>
+      <p style="font-size:12px;color:var(--muted);margin-top:8px">💡 Tipp: Analysiere zuerst dein Gesicht – dann wird dein Hauttyp automatisch erkannt!</p>
+    </div>
+
+    <div id="scLoading" style="display:none;text-align:center;padding:36px">
+      <div class="spinner"><div class="sd"></div><div class="sd"></div><div class="sd"></div></div>
+      <p style="color:var(--muted);font-size:14px;margin-top:8px">Lese Inhaltsstoffe & analysiere…</p>
+    </div>
+    <div id="scResult" style="display:none">
+      <div class="card" id="scResultBox" style="margin-bottom:18px"></div>
+      <div id="altBox" style="display:none">
+        <h3 style="font-weight:700;font-size:17px;margin-bottom:12px">💡 Bessere Alternative für dich</h3>
+        <div id="altList"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- QUIZ -->
+<div id="quiz" class="section">
+  <div class="qz-wrap">
+    <h2 class="s-title">🎯 Hauttyp-Quiz</h2>
+    <p class="s-sub">Kein Foto nötig! 5 Fragen – dein Hauttyp in 1 Minute.</p>
+    <div class="qpbar" id="qpbar"></div>
+    <div id="qContent"></div>
+  </div>
+</div>
+
+<!-- TRACKER -->
+<div id="tracker" class="section">
+  <div class="si">
+    <h2 class="s-title">📈 Fortschritts-Tracker</h2>
+    <p class="s-sub">Verfolge deinen Score & vergleiche Vorher/Nachher Fotos!</p>
+    <h3 style="font-weight:700;font-size:16px;margin-bottom:12px">📸 Vorher / Nachher</h3>
+    <div class="ba-grid">
+      <div>
+        <p style="font-size:11px;color:var(--muted);margin-bottom:7px;font-weight:600;text-transform:uppercase;letter-spacing:1px">Vorher</p>
+        <div class="ba-slot" onclick="document.getElementById('bfInput').click()" id="bfSlot"><div style="font-size:30px;margin-bottom:7px">📷</div><p style="font-size:13px;color:var(--muted)">Foto hinzufügen</p></div>
+        <input type="file" id="bfInput" accept="image/*" style="display:none" onchange="loadBA('before',this)"/>
+      </div>
+      <div>
+        <p style="font-size:11px;color:var(--muted);margin-bottom:7px;font-weight:600;text-transform:uppercase;letter-spacing:1px">Nachher</p>
+        <div class="ba-slot" onclick="document.getElementById('afInput').click()" id="afSlot"><div style="font-size:30px;margin-bottom:7px">📷</div><p style="font-size:13px;color:var(--muted)">Foto hinzufügen</p></div>
+        <input type="file" id="afInput" accept="image/*" style="display:none" onchange="loadBA('after',this)"/>
+      </div>
+    </div>
+    <h3 style="font-weight:700;font-size:16px;margin:26px 0 12px">📊 Score-Verlauf</h3>
+    <div id="trackerContent"></div>
+  </div>
+</div>
+
+<!-- INGREDIENTS -->
+<div id="ingredients" class="section">
+  <div class="si" style="max-width:1000px">
+    <h2 class="s-title">🧪 Ingredient Guide</h2>
+    <p class="s-sub">Die wichtigsten Skincare-Inhaltsstoffe mit Score, Erklärung & Hauttyp-Filter.</p>
+    <div style="margin-bottom:14px"><input type="text" id="ingSearch" placeholder="🔍  Inhaltsstoff suchen…" oninput="renderIng()" style="max-width:340px"/></div>
+    <div class="fil-row">
+      <button class="fil-btn on" onclick="setIF('all',this)">Alle</button>
+      <button class="fil-btn" onclick="setIF('good',this)">✅ Empfohlen</button>
+      <button class="fil-btn" onclick="setIF('bad',this)">❌ Meiden</button>
+      <button class="fil-btn" onclick="setIF('oily',this)">💧 Ölig</button>
+      <button class="fil-btn" onclick="setIF('dry',this)">🌵 Trocken</button>
+      <button class="fil-btn" onclick="setIF('sensitive',this)">🌸 Sensitiv</button>
+      <button class="fil-btn" onclick="setIF('normal',this)">✨ Normal</button>
+    </div>
+    <div class="ing-grid" id="ingGrid"></div>
+  </div>
+</div>
+
+<!-- TIPS -->
+<div id="tips" class="section">
+  <div class="si">
+    <h2 class="s-title">💡 Skincare-Tipps</h2>
+    <p class="s-sub">Alles was du für gesunde, strahlende Haut wissen musst.</p>
+    <div class="tips-grid" id="allTips"></div>
+    <h3 style="font-weight:700;font-size:19px;margin-bottom:14px">Routinen nach Hauttyp</h3>
+    <div class="rt-grid" id="rtGrid"></div>
+  </div>
+</div>
+
+<!-- BLOG -->
+<div id="blog" class="section">
+  <div class="si">
+    <h2 class="s-title">📝 Skincare Blog</h2>
+    <p class="s-sub">Guides, Reviews & Trends rund um gesunde Haut.</p>
+    <div class="blog-grid" id="blogGrid"></div>
+  </div>
+</div>
+
+<!-- IMPRESSUM -->
+<div id="impressum" class="section">
+  <div class="legal-wrap">
+    <h1>Impressum</h1>
+    <p style="color:var(--muted);font-size:13px;margin-bottom:22px">Angaben gemäß § 5 TMG</p>
+    <h2>Betreiber</h2>
+    <p>Semih [Nachname]<br>[Straße & Hausnummer]<br>[PLZ] [Stadt]<br>Deutschland</p>
+    <h2>Kontakt</h2>
+    <p>E-Mail: <a href="mailto:info@skinrate.de">info@skinrate.de</a></p>
+    <h2>Haftungsausschluss</h2>
+    <p>Die KI-gestützte Hautanalyse dient ausschließlich zu Informationszwecken und ersetzt keine dermatologische oder medizinische Beratung.</p>
+    <h2>Affiliate-Links</h2>
+    <p>Diese Website enthält Affiliate-Links zu Amazon. Wenn du über diese Links einkaufst, erhalten wir eine kleine Provision – für dich entstehen keine zusätzlichen Kosten.</p>
+    <h2>Streitschlichtung</h2>
+    <p>Die EU-Kommission stellt eine Plattform zur Online-Streitbeilegung bereit: <a href="https://ec.europa.eu/consumers/odr" target="_blank">ec.europa.eu/consumers/odr</a></p>
+  </div>
+</div>
+
+<!-- DATENSCHUTZ -->
+<div id="datenschutz" class="section">
+  <div class="legal-wrap">
+    <h1>Datenschutzerklärung</h1>
+    <p style="color:var(--muted);font-size:13px;margin-bottom:22px">Stand: 2025</p>
+    <h2>1. Verantwortlicher</h2>
+    <p>Semih [Nachname], [Adresse], E-Mail: info@skinrate.de</p>
+    <h2>2. Erhobene Daten</h2>
+    <p><strong>Fotos:</strong> Hochgeladene Fotos werden direkt an die KI-API (Anthropic) gesendet und von uns nicht gespeichert.</p>
+    <p><strong>E-Mail:</strong> Nur bei freiwilliger Newsletter-Anmeldung gespeichert.</p>
+    <p><strong>Lokale Daten:</strong> Score-Verlauf wird nur in deinem Browser gespeichert (localStorage) – nie auf unseren Servern.</p>
+    <h2>3. Anthropic API</h2>
+    <p>Zur KI-Analyse nutzen wir die API von Anthropic, Inc. Weitere Infos: <a href="https://www.anthropic.com/privacy" target="_blank">anthropic.com/privacy</a></p>
+    <h2>4. Cookies & Tracking</h2>
+    <p>Wir nutzen keine Tracking-Cookies. Nur localStorage für lokale Nutzerdaten.</p>
+    <h2>5. Affiliate & Amazon</h2>
+    <p>Produktlinks führen zu Amazon. Amazon kann dabei eigene Cookies setzen.</p>
+    <h2>6. Deine Rechte</h2>
+    <p>Auskunft, Berichtigung, Löschung: <a href="mailto:info@skinrate.de">info@skinrate.de</a></p>
+  </div>
+</div>
+
+<footer>
+  <div class="fi">
+    <div class="fl">Skin<span>Rate</span></div>
+    <div class="flinks">
+      <a onclick="showSection('impressum')">Impressum</a>
+      <a onclick="showSection('datenschutz')">Datenschutz</a>
+      <a href="mailto:info@skinrate.de">Kontakt</a>
+      <a onclick="showSection('blog')">Blog</a>
+    </div>
+    <div class="fc">© 2025 SkinRate · Keine medizinische Beratung · Nur zur Information</div>
+  </div>
+</footer>
+
+<script>
+// ══════════════════════════════════════════════════════════════════════
+// CONFIG – hier deinen neuen API Key eintragen!
+const API_KEY = "DEIN_NEUER_API_KEY_HIER";
+// ══════════════════════════════════════════════════════════════════════
+
+const PRODUCTS={oily:[{name:"CeraVe Foaming Cleanser",r:"Reinigt Poren ohne auszutrocknen",p:"12,99 €",l:"https://www.amazon.de/s?k=cerave+foaming+cleanser",b:"Bestseller",e:"🧴"},{name:"Paula's Choice BHA Exfoliant",r:"Löst Mitesser & glättet Textur",p:"34,00 €",l:"https://www.amazon.de/s?k=paulas+choice+bha",b:"Top Pick",e:"✨"},{name:"La Roche-Posay Effaclar Duo",r:"Anti-Pickel Feuchtigkeitspflege",p:"18,50 €",l:"https://www.amazon.de/s?k=effaclar+duo",b:"Derm-Approved",e:"💊"},{name:"The Ordinary Niacinamide 10%",r:"Verfeinert Poren & reguliert Talg",p:"7,20 €",l:"https://www.amazon.de/s?k=ordinary+niacinamide",b:"Budget",e:"🧪"},{name:"COSRX Snail Mucin Essence",r:"Repariert & beruhigt ölige Haut",p:"19,90 €",l:"https://www.amazon.de/s?k=cosrx+snail+mucin",b:"K-Beauty Hit",e:"🐌"}],dry:[{name:"CeraVe Moisturizing Cream",r:"Intensive Pflege mit Ceramiden",p:"14,99 €",l:"https://www.amazon.de/s?k=cerave+moisturizing+cream",b:"Bestseller",e:"💧"},{name:"The Ordinary Hyaluronic Acid",r:"Zieht Feuchtigkeit tief in die Haut",p:"8,70 €",l:"https://www.amazon.de/s?k=ordinary+hyaluronic+acid",b:"Budget-Fav",e:"🌊"},{name:"Kiehl's Ultra Facial Cream",r:"24h Feuchtigkeitsversorgung",p:"29,00 €",l:"https://www.amazon.de/s?k=kiehls+ultra+facial+cream",b:"Luxury",e:"👑"},{name:"First Aid Beauty Ultra Repair Cream",r:"Intensive Sofortpflege für trockene Haut",p:"32,00 €",l:"https://www.amazon.de/s?k=first+aid+beauty+ultra+repair",b:"Cult Fav",e:"🌿"},{name:"Laneige Water Sleeping Mask",r:"Intensive Feuchtigkeit über Nacht",p:"28,00 €",l:"https://www.amazon.de/s?k=laneige+water+sleeping+mask",b:"K-Beauty",e:"💤"}],sensitive:[{name:"Avène Tolerance Extreme",r:"Beruhigt gereizte Haut sofort",p:"16,90 €",l:"https://www.amazon.de/s?k=avene+tolerance+extreme",b:"Dermatologisch",e:"🌸"},{name:"Bioderma Sensibio H2O",r:"Sanftes Mizellenwasser",p:"13,00 €",l:"https://www.amazon.de/s?k=bioderma+sensibio",b:"Kult-Produkt",e:"💦"},{name:"Dr. Jart+ Cicapair Serum",r:"Repariert Barriere, mindert Rötungen",p:"45,00 €",l:"https://www.amazon.de/s?k=dr+jart+cicapair",b:"Viral TikTok",e:"🐯"},{name:"Altruist Mineral SPF 50",r:"Sanfter Mineral-SPF, kein Weißeln",p:"6,00 €",l:"https://www.amazon.de/s?k=altruist+mineral+spf50",b:"Budget-SPF",e:"☀️"},{name:"La Roche-Posay Toleriane Ultra",r:"Maximale Verträglichkeit für sensible Haut",p:"21,00 €",l:"https://www.amazon.de/s?k=toleriane+ultra",b:"Apotheke",e:"🏥"}],normal:[{name:"Glow Recipe Watermelon Toner",r:"Glow-Boost & Hydration",p:"38,00 €",l:"https://www.amazon.de/s?k=glow+recipe+watermelon+toner",b:"Viral",e:"🍉"},{name:"Sunday Riley Good Genes",r:"Verfeinert Textur für strahlende Haut",p:"85,00 €",l:"https://www.amazon.de/s?k=sunday+riley+good+genes",b:"Premium",e:"✨"},{name:"Neutrogena Hydro Boost Gel",r:"Leichtes Gel für natürlichen Glow",p:"11,99 €",l:"https://www.amazon.de/s?k=neutrogena+hydro+boost+gel",b:"Value",e:"💎"},{name:"The Ordinary Vitamin C Suspension",r:"Aufhellend & antioxidativ",p:"6,50 €",l:"https://www.amazon.de/s?k=ordinary+vitamin+c+suspension",b:"Budget Glow",e:"⭐"},{name:"Tatcha Dewy Skin Cream",r:"Luxuriöse Pflege für strahlende Haut",p:"68,00 €",l:"https://www.amazon.de/s?k=tatcha+dewy+skin+cream",b:"Luxury",e:"🫧"}]};
+
+const ROUTINES={oily:{morning:["Schaumreiniger sanft einmassieren (30 Sek.)","Toner mit Niacinamide oder BHA","Ölfreier Moisturizer","SPF 30–50 (ölfreie Formel)"],evening:["Mizellenwasser oder Öl-Cleanser zum Vorreinigen","Schaumreiniger (Doppelreinigung)","BHA Exfoliant 3x/Woche","Niacinamide Serum","Leichte Feuchtigkeitscreme"],tips:["Blotting Papers für unterwegs","Haut NIE über-reinigen – macht Talg schlimmer!","Kopfkissenbezug 2x/Woche wechseln","Hände vom Gesicht fernhalten","Nach dem Sport sofort reinigen"]},dry:{morning:["Sanfter Milchreiniger oder nur lauwarmes Wasser","Hyaluronsäure Serum auf feuchter Haut auftragen","Reichhaltige Feuchtigkeitscreme","SPF 30+ (hydratisierende Formel)"],evening:["Cremiger Cleanser","Feuchtigkeitsmaske 2x/Woche","Peptide oder Hyaluron Serum","Reichhaltige Nachtcreme oder Schlafmaske","Optional: Gesichtsöl als letzter Schritt"],tips:["Nur lauwarmes Wasser – kein heißes!","Gesicht tupfen, nicht reiben","Luftbefeuchter im Schlafzimmer aufstellen","Viel Wasser trinken für Hydration von innen","Kurze Duschzeiten, kein langer heißer Dampf"]},sensitive:{morning:["Sanfter parfümfreier Reiniger","Beruhigendes Toner (kein Alkohol, kein Parfüm)","Feuchtigkeitscreme ohne Duftstoffe","Mineral SPF 30+ (kein chemischer UV-Filter)"],evening:["Mizellenwasser zum sanften Abschminken","Sanfter Cleanser","Cica-Repair Serum oder Centella Asiatica","Beruhigende, parfümfreie Feuchtigkeitscreme"],tips:["Neue Produkte IMMER zuerst am Hals testen","Maximal 3 aktive Inhaltsstoffe gleichzeitig","Alle parfümierten Produkte meiden","Patch-Test mindestens 24h vor Vollauftrag","Weniger ist mehr – einfache Routine bevorzugen"]},normal:{morning:["Leichter Gel-Cleanser","Vitamin C Serum (morgens für Glow)","Leichter Moisturizer","SPF 30–50"],evening:["Gel-Cleanser","Retinol 2x/Woche (nur abends, langsam einführen!)","Niacinamide Serum an retinolfreien Tagen","Feuchtigkeitscreme"],tips:["Consistency ist alles – täglich dranbleiben!","Retinol sehr langsam einführen (1x/Woche starten)","Viel Wasser trinken für natürlichen Glow","Ernährung hat großen Einfluss auf deine Haut","SPF ist der wichtigste Anti-Aging Schritt"]}};
+
+const TIPS_DATA=[
+  {i:"💤",t:"Schlaf = beste Skincare",d:"7–9h Schlaf = Hauterneuerung. Nachts produziert die Haut Kollagen & repariert sich komplett."},
+  {i:"💧",t:"2–3 Liter täglich",d:"Hydration von innen ist die günstigste Anti-Aging Routine. Starte den Tag mit einem Glas Wasser."},
+  {i:"🥦",t:"Eat your greens",d:"Beeren, Avocado, Nüsse & grünes Gemüse liefern Antioxidantien die freie Radikale bekämpfen."},
+  {i:"🧘",t:"Stress killt deinen Glow",d:"Cortisol triggert Pickel & Entzündungen. Sport, Meditation oder Atemübungen helfen sofort."},
+  {i:"☀️",t:"SPF every. single. day.",d:"UV-Strahlung ist Ursache #1 für Hautalterung – auch im Winter, auch bewölkt, auch drinnen am Fenster."},
+  {i:"🚫",t:"Finger weg vom Gesicht!",d:"Durchschnittlich berühren wir unser Gesicht 23x pro Stunde. Jede Berührung überträgt Bakterien."},
+  {i:"🧊",t:"Ice Roller morgens",d:"2 Min. Ice Roller = sofortige Abschwellung, Poren wirken kleiner, Makeup hält länger."},
+  {i:"🫧",t:"Doppelreinigung abends",d:"Erst Öl-Cleanser (löst Sonnencreme & Make-up), dann Schaum. So wird wirklich alles entfernt."},
+  {i:"🍵",t:"Grüner Tee für die Haut",d:"Grüner Tee enthält EGCG – ein starkes Antioxidans das Entzündungen reduziert & Haut schützt."},
+  {i:"🛏️",t:"Seidenkissenbezug",d:"Baumwolle saugt Feuchtigkeit aus der Haut. Seide oder Satin schont Haut & Haare gleichzeitig."},
+  {i:"🥑",t:"Gesunde Fette essen",d:"Omega-3 aus Lachs, Walnüssen & Avocado stärkt die Hautbarriere von innen & reduziert Rötungen."},
+  {i:"🚿",t:"Lauwarmes Wasser",d:"Heißes Wasser zerstört die natürliche Schutzschicht. Immer lauwarmes Wasser für Gesicht & Körper."},
+  {i:"🎭",t:"Make-up Pinsel reinigen",d:"Schmutzige Pinsel sind Bakterien-Brutstätten. 1x/Woche reinigen verhindert Pickel & Infektionen."},
+  {i:"🌙",t:"Nachtcreme nutzen",d:"Nachts ist die Hautdurchlässigkeit erhöht – Wirkstoffe werden besser aufgenommen als tagsüber."},
+  {i:"🧴",t:"Weniger ist mehr",d:"Eine einfache, konsistente Routine mit 4-5 Produkten wirkt oft besser als 15 Produkte durcheinander."},
+  {i:"📱",t:"Blue Light Schutz",d:"Handybildschirme können Hyperpigmentierung fördern. Antioxidantien wie Vitamin C helfen dagegen."},
+];
+
+const INGREDIENTS=[
+  {n:"SPF / Sonnenschutz",s:100,safe:true,e:"☀️",tag:"Schutz",d:"Der wichtigste Skincare-Schritt überhaupt. Täglich, auch im Winter & drinnen!",skin:["oily","dry","normal","sensitive"]},
+  {n:"Hyaluronsäure",s:98,safe:true,e:"💧",tag:"Hydration",d:"Bindet das 1000-fache seines Gewichts an Wasser. Für alle Hauttypen, auf feuchter Haut auftragen.",skin:["oily","dry","normal","sensitive"]},
+  {n:"Glycerin",s:93,safe:true,e:"🌊",tag:"Feuchtigkeit",d:"Günstig & hochwirksam – zieht Feuchtigkeit aus der Luft in die Haut.",skin:["oily","dry","normal","sensitive"]},
+  {n:"Niacinamid",s:95,safe:true,e:"⭐",tag:"Allrounder",d:"Verfeinert Poren, reguliert Talg, mindert Rötungen & Hyperpigmentierung. Max. 10%.",skin:["oily","normal"]},
+  {n:"Ceramide",s:94,safe:true,e:"🛡️",tag:"Barriere",d:"Stärkt die Hautschutzbarriere. Unverzichtbar nach Retinol oder Säuren.",skin:["dry","sensitive","normal"]},
+  {n:"Squalan",s:89,safe:true,e:"💎",tag:"Öl",d:"Leichtes, nicht-komedogenes Öl. Für alle Hauttypen geeignet, auch ölige Haut.",skin:["dry","normal","sensitive"]},
+  {n:"Centella Asiatica",s:91,safe:true,e:"🌿",tag:"Beruhigend",d:"Beruhigt Rötungen, unterstützt Wundheilung & stärkt die Barriere. Top für sensible Haut.",skin:["sensitive","normal"]},
+  {n:"Vitamin C",s:90,safe:true,e:"✨",tag:"Glow",d:"Aufhellend, antioxidativ & kollagenfördernd. Morgens verwenden, kühl lagern.",skin:["normal","dry"]},
+  {n:"Retinol",s:88,safe:true,e:"🔬",tag:"Anti-Aging",d:"Mächtigstes Anti-Aging Mittel. Nur abends & langsam einführen. Nicht mit Vitamin C mixen.",skin:["normal","oily"]},
+  {n:"Salicylsäure (BHA)",s:87,safe:true,e:"🔓",tag:"Anti-Pickel",d:"Löst Mitesser von innen, reinigt Poren tief. Nicht täglich bei sensitiver Haut.",skin:["oily"]},
+  {n:"Peptide",s:86,safe:true,e:"🧬",tag:"Anti-Aging",d:"Stimulieren Kollagenproduktion. Ideal für reife oder trockene Haut, sehr verträglich.",skin:["dry","normal"]},
+  {n:"Milchsäure (AHA)",s:83,safe:true,e:"🥛",tag:"Peeling",d:"Sanftestes AHA, ideal für Einsteiger & trockene/sensible Haut. Feuchtigkeitsspendend.",skin:["dry","sensitive","normal"]},
+  {n:"Glykolsäure (AHA)",s:85,safe:true,e:"⚡",tag:"Peeling",d:"Chemisches Peeling, glättet Textur. Nur abends & danach immer SPF!",skin:["normal","oily"]},
+  {n:"Zinc PCA",s:84,safe:true,e:"🧪",tag:"Talgkontrolle",d:"Reguliert Talgproduktion & wirkt antibakteriell. Ideal für ölige Haut.",skin:["oily"]},
+  {n:"Bakuchiol",s:82,safe:true,e:"🌱",tag:"Natürlich",d:"Pflanzliche Retinol-Alternative. Sanfter & für sensible Haut geeignet.",skin:["sensitive","normal","dry"]},
+  {n:"Azelainsäure",s:86,safe:true,e:"🔴",tag:"Anti-Pickel",d:"Bekämpft Pickel, Rötungen & Hyperpigmentierung. Für alle Hauttypen geeignet.",skin:["oily","sensitive","normal"]},
+  {n:"Tranexamsäure",s:81,safe:true,e:"🌅",tag:"Aufhellend",d:"Reduziert Hyperpigmentierung & Melasma. Sanft & gut verträglich.",skin:["normal","sensitive"]},
+  {n:"Resveratrol",s:80,safe:true,e:"🍇",tag:"Antioxidans",d:"Starkes Antioxidans aus Weintrauben. Schützt vor freien Radikalen & vorzeitiger Alterung.",skin:["normal","dry"]},
+  {n:"Alcohol Denat.",s:12,safe:false,e:"⚠️",tag:"Meiden",d:"Trocknet Haut aus, zerstört Hautbarriere & fördert Irritationen. Konsequent meiden!",skin:[]},
+  {n:"Parfüm / Duftstoffe",s:8,safe:false,e:"❌",tag:"Meiden",d:"Häufigste Ursache für Kontaktallergien & Irritationen. Bei sensitiver Haut unbedingt weglassen.",skin:[]},
+  {n:"Parabene",s:25,safe:false,e:"⚠️",tag:"Umstritten",d:"Umstrittene Konservierungsmittel – gut verträgliche Alternativen bevorzugen.",skin:[]},
+  {n:"Sulfate (SLS/SLES)",s:18,safe:false,e:"❌",tag:"Meiden",d:"Aggressive Tenside die Haut austrocknen & Barriere zerstören. Besonders für trockene/sensible Haut meiden.",skin:[]},
+  {n:"Mineralöl",s:30,safe:false,e:"⚠️",tag:"Umstritten",d:"Kann Poren verstopfen (komedogen). Für ölige Haut ungeeignet.",skin:[]},
+  {n:"Oxybenzon (chem. UV)",s:22,safe:false,e:"⚠️",tag:"Umstritten",d:"Chemischer UV-Filter mit Hormon-ähnlicher Wirkung. Mineral-SPF bevorzugen.",skin:[]},
+];
+
+const BLOG_POSTS=[
+  {e:"🌟",tag:"Guide",t:"Glass Skin in 30 Tagen",ex:"Korean Glass Skin ist der ultimative Skincare-Trend. Schritt für Schritt zur strahlenden, porzellanartigen Haut.",bg:"#fff8f5"},
+  {e:"🧴",tag:"Vergleich",t:"CeraVe vs. La Roche-Posay",ex:"Beide sind Dermatologen-Favoriten. Wir vergleichen Preise, Inhaltsstoffe und Wirkung für jeden Hauttyp.",bg:"#f0f9ff"},
+  {e:"☀️",tag:"SPF Guide",t:"Beste Sonnencremes 2025",ex:"SPF ist Pflicht – unser Test zeigt die Gewinner ohne Weißeln, Fettfilm oder Pilling.",bg:"#fffbf0"},
+  {e:"🔬",tag:"Science",t:"Retinol richtig anwenden",ex:"Retinol ist das mächtigste Anti-Aging-Mittel – aber falsch angewendet macht es mehr Schaden als Nutzen.",bg:"#f5f3ff"},
+  {e:"💸",tag:"Budget",t:"Top 10 Produkte unter 10€",ex:"Gute Haut muss nicht teuer sein. Diese Produkte sind erschwinglich und wissenschaftlich bewährt.",bg:"#f0fff4"},
+  {e:"🍉",tag:"K-Beauty",t:"K-Beauty Routine für Anfänger",ex:"Korean Beauty hat die Skincare-Welt revolutioniert. Die Schritte die du wirklich brauchst.",bg:"#fff0f6"},
+  {e:"🥑",tag:"Nutrition",t:"Ernährung für strahlende Haut",ex:"Was du isst siehst du im Gesicht. Diese Lebensmittel geben dir von innen heraus einen gesunden Glow.",bg:"#f0fdf4"},
+  {e:"🧪",tag:"Ingredients",t:"Retinol vs. Bakuchiol",ex:"Das Duell: klassisches Retinol gegen die pflanzliche Alternative. Was ist besser für deine Haut?",bg:"#fdf4ff"},
+];
+
+const SKIN_LABELS={oily:"Ölige Haut 💧",dry:"Trockene Haut 🌵",sensitive:"Sensible Haut 🌸",normal:"Normale Haut ✨"};
+const QUIZ_QUESTIONS=[
+  {q:"Wie fühlt sich deine Haut morgens an?",o:[{i:"💧",t:"Glänzend & fettig",d:"Besonders T-Zone",v:"oily"},{i:"🌵",t:"Trocken & spannt",d:"Vor allem Wangen",v:"dry"},{i:"⚖️",t:"Ausgeglichen",d:"Weder fettig noch trocken",v:"normal"},{i:"🔴",t:"Gereizt",d:"Reagiert schnell",v:"sensitive"}]},
+  {q:"Wie sehen deine Poren aus?",o:[{i:"🔍",t:"Sichtbar & groß",d:"Vor allem Nase",v:"oily"},{i:"🔬",t:"Kaum sichtbar",d:"Fast unsichtbar",v:"dry"},{i:"👁️",t:"Normal",d:"Kaum auffällig",v:"normal"},{i:"❓",t:"Unterschiedlich",d:"Je nach Bereich",v:"sensitive"}]},
+  {q:"Wie reagiert deine Haut auf neue Produkte?",o:[{i:"😤",t:"Pickel & Glanz",d:"Wird unrein",v:"oily"},{i:"😣",t:"Spannt & schuppt",d:"Braucht Feuchtigkeit",v:"dry"},{i:"😊",t:"Verträgt alles",d:"Keine Probleme",v:"normal"},{i:"😰",t:"Rötungen & Brennen",d:"Sehr empfindlich",v:"sensitive"}]},
+  {q:"Was ist dein größtes Problem?",o:[{i:"😩",t:"Pickel & Mitesser",d:"Unreinheiten & Glanz",v:"oily"},{i:"😞",t:"Trockenheit",d:"Spannungsgefühl",v:"dry"},{i:"✨",t:"Kaum Probleme",d:"Möchte nur Glow",v:"normal"},{i:"🌸",t:"Rötungen",d:"Reagiert auf alles",v:"sensitive"}]},
+  {q:"Wie oft brauchst du Blotting Papers?",o:[{i:"😅",t:"Mehrmals täglich",d:"Glänzt sehr schnell",v:"oily"},{i:"🚫",t:"Nie",d:"Eher trocken",v:"dry"},{i:"🌅",t:"Manchmal",d:"Nur abends leicht",v:"normal"},{i:"❓",t:"Selten",d:"Nur bei Stress",v:"sensitive"}]},
+];
+
+// ══ STATE ══════════════════════════════════════════════════════════════
+let history=[],curResult=null,quizA=[],quizStep=0,ingFilter='all',scanST='oily';
+const FREE_LIMIT=3;
+try{history=JSON.parse(localStorage.getItem("sr_h")||"[]");}catch{}
+let used=parseInt(localStorage.getItem("sr_u")||"0");
+let premium=localStorage.getItem("sr_p")==="true";
+
+// ══ NAV ════════════════════════════════════════════════════════════════
+function showSection(id){
+  document.querySelectorAll('.section').forEach(s=>s.classList.remove('active'));
+  document.querySelectorAll('.nav-tab').forEach(t=>t.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  const ns=['analyze','scanner','quiz','tracker','ingredients','tips','blog'];
+  const i=ns.indexOf(id);if(i>=0)document.querySelectorAll('.nav-tab')[i]?.classList.add('active');
+  if(id==='tracker'){renderTracker();renderBA();}
+  if(id==='ingredients')renderIng();
+  if(id==='tips')renderTips();
+  if(id==='blog')renderBlog();
+  if(id==='quiz')initQuiz();
+  window.scrollTo(0,0);
+}
+
+function goHome(){
+  showSection('analyze');
+  ['home-view','result-view'].forEach(id=>document.getElementById(id).style.display=id==='home-view'?'':'none');
+  document.getElementById('paywall-view').style.display='none';
+  document.getElementById('loading-view').style.display='none';
+  updateFB();renderHist();
+}
+
+function updateFB(){
+  if(premium){document.getElementById('freemiumBar').style.display='none';return;}
+  document.getElementById('freemiumBar').style.display='flex';
+  document.getElementById('analysesLeft').textContent=Math.max(0,FREE_LIMIT-used);
+}
+function showPaywall(){
+  document.getElementById('home-view').style.display='none';
+  document.getElementById('paywall-view').style.display='block';
+  document.getElementById('loading-view').style.display='none';
+  document.getElementById('result-view').style.display='none';
+}
+
+// ══ FILE ═══════════════════════════════════════════════════════════════
+function handleDrop(e){e.preventDefault();document.getElementById('dropzone').classList.remove('drag');handleFile(e.dataTransfer.files[0]);}
+function handleFile(file){
+  if(!file)return;
+  if(!file.type.startsWith('image/')){showErr("Bitte nur Bilder hochladen (JPG, PNG, WebP).");return;}
+  if(!premium&&used>=FREE_LIMIT){showPaywall();return;}
+  showErr('');
+  const rd=new FileReader();
+  rd.onload=e=>{
+    const du=e.target.result,b64=du.split(',')[1],mime=file.type;
+    document.getElementById('home-view').style.display='none';
+    document.getElementById('paywall-view').style.display='none';
+    document.getElementById('loading-view').style.display='block';
+    document.getElementById('result-view').style.display='none';
+    document.getElementById('lp').src=du;
+    doAnalysis(b64,mime,du);
+  };
+  rd.onerror=()=>showErr("Datei konnte nicht gelesen werden.");
+  rd.readAsDataURL(file);
+}
+
+// ══ API ════════════════════════════════════════════════════════════════
+async function callAPI(body){
+  const r=await fetch("https://api.anthropic.com/v1/messages",{
+    method:"POST",
+    headers:{"Content-Type":"application/json","x-api-key":API_KEY,"anthropic-version":"2023-06-01","anthropic-dangerous-direct-browser-access":"true"},
+    body:JSON.stringify(body)
+  });
+  if(!r.ok){const t=await r.text();throw new Error("API "+r.status+": "+t.slice(0,150));}
+  const d=await r.json();
+  return d.content.filter(b=>b.type==='text').map(b=>b.text).join('').trim();
+}
+function getJSON(raw){
+  let s=raw.replace(/```json|```/gi,'').trim();
+  const a=s.indexOf('{'),b=s.lastIndexOf('}');
+  if(a!==-1&&b>a)s=s.slice(a,b+1);
+  return JSON.parse(s);
+}
+
+// ══ SKIN ANALYSIS ══════════════════════════════════════════════════════
+async function doAnalysis(b64,mime,du){
+  try{
+    const raw=await callAPI({
+      model:"claude-opus-4-5",max_tokens:1200,
+      system:"You are an expert dermatologist AI. Analyze face photos precisely. Respond ONLY with valid JSON, no markdown, no text outside JSON.",
+      messages:[{role:"user",content:[
+        {type:"image",source:{type:"base64",media_type:mime,data:b64}},
+        {type:"text",text:`Analyze this face photo in detail. Return ONLY this JSON (all text in German):
+{"score":72,"skinType":"oily","hydration":58,"clarity":65,"texture":70,"evenness":60,"summary":"2 konkrete Sätze über den Hautzustand auf Deutsch.","positives":["Positiv 1","Positiv 2","Positiv 3"],"concerns":["Problem 1","Problem 2","Problem 3"]}
+Rules: score 0-100 (overall health), skinType exactly one of: oily/dry/sensitive/normal, hydration/clarity/texture/evenness all 0-100, summary exactly 2 German sentences, positives 2-3 items, concerns 2-3 items. If no face visible: score 0, summary "Kein Gesicht erkannt. Bitte ein klares frontales Selfie hochladen.", empty arrays.`}
+      ]}]
+    });
+    const r=getJSON(raw);
+    const v=['oily','dry','sensitive','normal'];
+    curResult={
+      score:Math.min(100,Math.max(0,parseInt(r.score)||0)),
+      skinType:v.includes(r.skinType)?r.skinType:'normal',
+      hydration:Math.min(100,Math.max(0,parseInt(r.hydration)||50)),
+      clarity:Math.min(100,Math.max(0,parseInt(r.clarity)||50)),
+      texture:Math.min(100,Math.max(0,parseInt(r.texture)||50)),
+      evenness:Math.min(100,Math.max(0,parseInt(r.evenness)||50)),
+      summary:String(r.summary||'Analyse abgeschlossen.'),
+      positives:Array.isArray(r.positives)?r.positives.slice(0,3):[],
+      concerns:Array.isArray(r.concerns)?r.concerns.slice(0,3):[],
+      du
+    };
+    // Auto-set scanner skin type
+    scanST=curResult.skinType;
+    setST(curResult.skinType);
+    used++;localStorage.setItem("sr_u",used);
+    history=[{date:new Date().toLocaleDateString('de-DE'),score:curResult.score,skinType:curResult.skinType},...history].slice(0,12);
+    localStorage.setItem("sr_h",JSON.stringify(history));
+    showResult(curResult);
+  }catch(e){
+    document.getElementById('home-view').style.display='';
+    document.getElementById('loading-view').style.display='none';
+    showErr("Analyse fehlgeschlagen: "+e.message);
+  }
+}
+
+// ══ SHOW RESULT ════════════════════════════════════════════════════════
+function showResult(r){
+  document.getElementById('loading-view').style.display='none';
+  const rv=document.getElementById('result-view');rv.style.display='block';rv.classList.add('fade');
+  document.getElementById('rAvatar').src=r.du;
+  document.getElementById('rType').textContent=SKIN_LABELS[r.skinType];
+  const col=r.score>=75?'var(--green)':r.score>=50?'var(--yellow)':'var(--red)';
+  document.getElementById('scoreNum').textContent=r.score;document.getElementById('scoreNum').style.color=col;
+  const lbls=['Glowing 🔥','On Track 💪','Work in Progress 🌱','Needs Love 💕'];
+  document.getElementById('scoreLbl').textContent=r.score>=80?lbls[0]:r.score>=60?lbls[1]:r.score>=40?lbls[2]:lbls[3];
+  setTimeout(()=>{
+    const set=(id,val,bar)=>{document.getElementById(id).textContent=val+'%';document.getElementById(bar).style.width=val+'%';};
+    set('hVal',r.hydration,'hBar');set('cVal',r.clarity,'cBar');set('tVal',r.texture,'tBar');set('eVal',r.evenness,'eBar');
+  },100);
+  document.getElementById('summaryText').textContent=r.summary;
+  document.getElementById('posL').innerHTML=r.positives.map(p=>`<div class="col-item">• ${p}</div>`).join('');
+  document.getElementById('conL').innerHTML=r.concerns.map(c=>`<div class="col-item">• ${c}</div>`).join('');
+  const rt=ROUTINES[r.skinType]||ROUTINES.normal;
+  document.getElementById('mSteps').innerHTML=rt.morning.map((s,i)=>`<div class="step-row"><div class="snum">${i+1}</div><div class="stext">${s}</div></div>`).join('');
+  document.getElementById('eSteps').innerHTML=rt.evening.map((s,i)=>`<div class="step-row"><div class="snum">${i+1}</div><div class="stext">${s}</div></div>`).join('');
+  document.getElementById('rTips').innerHTML=rt.tips.map(t=>`<span class="chip">💡 ${t}</span>`).join('');
+  const prods=PRODUCTS[r.skinType]||PRODUCTS.normal;
+  document.getElementById('prodType').textContent=SKIN_LABELS[r.skinType];
+  document.getElementById('prodList').innerHTML=prods.map(p=>`<a href="${p.l}" target="_blank" rel="noopener" style="text-decoration:none"><div class="prod-row"><div style="font-size:26px;flex-shrink:0">${p.e}</div><div style="flex:1;min-width:0"><div style="font-weight:700;font-size:14px;margin-bottom:2px">${p.name}<span class="prod-badge">${p.b}</span></div><div style="font-size:12px;color:var(--muted)">${p.r}</div></div><div style="text-align:right;flex-shrink:0"><div style="font-weight:800;font-size:14px;color:var(--green)">${p.p}</div><div style="font-size:11px;color:var(--indigo);margin-top:2px">Kaufen →</div></div></div></a>`).join('');
+  document.getElementById('rTipsGrid').innerHTML=TIPS_DATA.slice(0,8).map(t=>`<div class="tip-card"><div style="font-size:24px;margin-bottom:10px">${t.i}</div><div style="font-weight:700;font-size:13px;margin-bottom:4px">${t.t}</div><div style="font-size:12px;color:var(--muted);line-height:1.6">${t.d}</div></div>`).join('');
+  showTab('routine');
+}
+
+function showTab(id){
+  document.querySelectorAll('.tab-pane').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.rtab').forEach(t=>t.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  ['routine','products','tipstab'].forEach((k,i)=>{if(k===id)document.querySelectorAll('.rtab')[i]?.classList.add('active');});
+}
+
+function shareScore(){
+  if(!curResult)return;
+  navigator.clipboard.writeText(`Mein SkinRate Score: ${curResult.score}/100 🧴✨ skinrate.de #SkinRate #Skincare`)
+    .then(()=>{const b=document.getElementById('shareBtn');b.textContent='✅ Kopiert!';setTimeout(()=>b.textContent='📲 Teilen',2500);});
+}
+
+// ══ EMAIL ══════════════════════════════════════════════════════════════
+function submitEmail(){
+  const e=document.getElementById('emailInput').value.trim();
+  if(!e||!e.includes('@')){alert('Bitte gültige E-Mail eingeben.');return;}
+  localStorage.setItem('sr_email',e);
+  document.getElementById('emailCapture').innerHTML=`<div style="padding:8px;text-align:center"><div style="font-size:28px;margin-bottom:8px">🎉</div><div style="font-weight:700;font-size:15px;margin-bottom:4px">Du bist dabei!</div><div style="font-size:13px;color:var(--muted)">Check deine E-Mails für deinen gratis Guide.</div></div>`;
+}
+
+// ══ SCANNER ════════════════════════════════════════════════════════════
+function setST(t){
+  scanST=t;
+  ['stO','stD','stN','stS'].forEach(id=>document.getElementById(id)?.classList.remove('on'));
+  const m={oily:'stO',dry:'stD',normal:'stN',sensitive:'stS'};
+  document.getElementById(m[t])?.classList.add('on');
+}
+
+async function runScanner(file){
+  if(!file)return;
+  const rd=new FileReader();
+  rd.onload=async e=>{
+    const b64=e.target.result.split(',')[1],mime=file.type;
+    document.getElementById('scLoading').style.display='block';
+    document.getElementById('scResult').style.display='none';
+    try{
+      const raw=await callAPI({
+        model:"claude-opus-4-5",max_tokens:1200,
+        system:"You are a cosmetic ingredient expert. Respond ONLY with valid JSON. No text outside JSON.",
+        messages:[{role:"user",content:[
+          {type:"image",source:{type:"base64",media_type:mime,data:b64}},
+          {type:"text",text:`Read the ingredient list from this photo. Analyze for ${SKIN_LABELS[scanST]}. Return ONLY this JSON (German):
+{"productType":"Moisturizer","rating":"gut","score":78,"summary":"2 Sätze auf Deutsch.","good":["Guter Stoff 1","Guter Stoff 2"],"bad":["Problem 1"],"verdict":"Geeignet/Nicht geeignet weil... auf Deutsch.","recommend":true}
+rating: gut/gemischt/schlecht, recommend: true/false based on suitability for skin type.`}
+        ]}]
+      });
+      showScanResult(getJSON(raw));
+    }catch(e){
+      showScanResult({rating:'gemischt',score:0,summary:'Konnte Inhaltsstoffe nicht lesen. Bitte ein klareres Foto der Zutatenliste machen.',good:[],bad:[],verdict:'',recommend:false});
+    }
+    document.getElementById('scLoading').style.display='none';
+    document.getElementById('scResult').style.display='block';
+  };
+  rd.readAsDataURL(file);
+}
+
+async function runScannerManual(){
+  const txt=document.getElementById('manIng').value.trim();if(!txt)return;
+  const btn=document.getElementById('manBtn');btn.disabled=true;btn.textContent='⏳ Analysiere…';
+  document.getElementById('scLoading').style.display='block';
+  document.getElementById('scResult').style.display='none';
+  try{
+    const raw=await callAPI({
+      model:"claude-opus-4-5",max_tokens:1200,
+      system:"You are a cosmetic ingredient expert. Respond ONLY with valid JSON.",
+      messages:[{role:"user",content:`Analyze for ${SKIN_LABELS[scanST]}. Return ONLY JSON (German):
+{"productType":"Serum","rating":"gut","score":78,"summary":"2 Sätze.","good":["Gut 1"],"bad":["Problem"],"verdict":"Empfehlung.","recommend":true}
+Ingredients: ${txt}`}]
+    });
+    showScanResult(getJSON(raw));
+  }catch(e){
+    showScanResult({rating:'gemischt',score:0,summary:'Analyse fehlgeschlagen: '+e.message,good:[],bad:[],verdict:'',recommend:false,productType:''});
+  }
+  document.getElementById('scLoading').style.display='none';
+  document.getElementById('scResult').style.display='block';
+  btn.disabled=false;btn.textContent='🔍 Analysieren';
+}
+
+function showScanResult(r){
+  const box=document.getElementById('scResultBox');
+  const icon=r.rating==='gut'?'✅':r.rating==='gemischt'?'⚠️':'❌';
+  const title=r.rating==='gut'?'Gut für dich!':r.rating==='gemischt'?'Gemischte Bewertung':'Nicht ideal für dich';
+  const col=r.rating==='gut'?'var(--green)':r.rating==='gemischt'?'var(--yellow)':'var(--red)';
+  box.innerHTML=`
+    <div style="display:flex;align-items:center;gap:12px;margin-bottom:14px">
+      <span style="font-size:26px">${icon}</span>
+      <div><div style="font-weight:800;font-size:17px;font-family:'Playfair Display',serif">${title}</div>
+      ${r.score?`<div style="font-size:12px;color:var(--muted)">Score: <strong style="color:${col}">${r.score}/100</strong>${r.productType?' · '+r.productType:''} · Für: ${SKIN_LABELS[scanST]}</div>`:''}</div>
+    </div>
+    <p style="font-size:14px;color:var(--muted);line-height:1.7;margin-bottom:16px">${r.summary}</p>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:14px">
+      ${r.good?.length?`<div><div style="font-size:10px;font-weight:700;color:var(--green);margin-bottom:7px;letter-spacing:1px">✓ GUTE STOFFE</div>${r.good.map(g=>`<div style="font-size:13px;color:var(--muted);margin-bottom:4px">• ${g}</div>`).join('')}</div>`:''}
+      ${r.bad?.length?`<div><div style="font-size:10px;font-weight:700;color:var(--red);margin-bottom:7px;letter-spacing:1px">⚠ PROBLEMATISCH</div>${r.bad.map(b=>`<div style="font-size:13px;color:var(--muted);margin-bottom:4px">• ${b}</div>`).join('')}</div>`:''}
+    </div>
+    ${r.verdict?`<div style="padding:11px 14px;border-radius:10px;background:var(--blue-l);font-size:13px;color:var(--blue);font-weight:500">💡 ${r.verdict}</div>`:''}`;
+
+  const altBox=document.getElementById('altBox'),altList=document.getElementById('altList');
+  if(!r.recommend){
+    const alts=PRODUCTS[scanST]||PRODUCTS.normal;
+    altList.innerHTML=alts.slice(0,2).map(p=>`<a href="${p.l}" target="_blank" rel="noopener" style="text-decoration:none"><div class="prod-row"><div style="font-size:26px;flex-shrink:0">${p.e}</div><div style="flex:1;min-width:0"><div style="font-weight:700;font-size:14px">${p.name}<span class="prod-badge">${p.b}</span></div><div style="font-size:12px;color:var(--muted)">${p.r}</div></div><div style="font-weight:800;font-size:14px;color:var(--green);flex-shrink:0">${p.p}</div></div></a>`).join('');
+    altBox.style.display='block';
+  }else{altBox.style.display='none';}
+}
+
+// ══ QUIZ ═══════════════════════════════════════════════════════════════
+function initQuiz(){quizA=[];quizStep=0;renderQuiz();}
+function renderQuiz(){
+  document.getElementById('qpbar').innerHTML=QUIZ_QUESTIONS.map((_,i)=>`<div class="qp ${i<quizStep?'on':''}"></div>`).join('');
+  const el=document.getElementById('qContent');
+  if(quizStep>=QUIZ_QUESTIONS.length){
+    const c={};quizA.forEach(a=>{c[a]=(c[a]||0)+1;});
+    const type=Object.entries(c).sort((a,b)=>b[1]-a[1])[0][0];
+    const rt=ROUTINES[type]||ROUTINES.normal;
+    el.innerHTML=`<div class="fade">
+      <div class="card tc" style="margin-bottom:18px">
+        <div style="font-size:50px;margin-bottom:10px">${{oily:'💧',dry:'🌵',normal:'✨',sensitive:'🌸'}[type]}</div>
+        <h2 style="font-family:'Playfair Display',serif;font-size:24px;font-weight:800;margin-bottom:5px">Du hast ${SKIN_LABELS[type].split(' ')[0]+' '+SKIN_LABELS[type].split(' ')[1]}!</h2>
+        <p style="color:var(--muted);font-size:14px">Deine empfohlene Routine:</p>
+      </div>
+      <div class="rg2">
+        <div class="card"><h3 style="font-weight:700;font-size:14px;margin-bottom:13px">☀️ Morgenroutine</h3>${rt.morning.map((s,i)=>`<div class="step-row"><div class="snum">${i+1}</div><div class="stext">${s}</div></div>`).join('')}</div>
+        <div class="card"><h3 style="font-weight:700;font-size:14px;margin-bottom:13px">🌙 Abendroutine</h3>${rt.evening.map((s,i)=>`<div class="step-row"><div class="snum">${i+1}</div><div class="stext">${s}</div></div>`).join('')}</div>
+      </div>
+      <div class="tc mt20"><button class="btn" onclick="initQuiz()">🔄 Nochmal</button> <button class="btn-out" onclick="showSection('analyze')" style="margin-left:8px">📸 Foto analysieren</button></div>
+    </div>`;
+    return;
+  }
+  const q=QUIZ_QUESTIONS[quizStep];
+  el.innerHTML=`<div class="fade"><div class="qz-q">${q.q}</div><div class="qz-opts">${q.o.map(o=>`<div class="qz-opt" onclick="quizAns('${o.v}')"><div style="font-size:24px;margin-bottom:7px">${o.i}</div><div style="font-weight:700;font-size:13px;margin-bottom:2px">${o.t}</div><div style="font-size:12px;color:var(--muted)">${o.d}</div></div>`).join('')}</div></div>`;
+}
+function quizAns(v){quizA.push(v);quizStep++;renderQuiz();}
+
+// ══ TRACKER ════════════════════════════════════════════════════════════
+function renderTracker(){
+  const el=document.getElementById('trackerContent');
+  if(!history.length){el.innerHTML=`<div class="empty"><div style="font-size:44px;margin-bottom:14px">📊</div><p style="color:var(--muted);margin-bottom:18px">Noch keine Analysen.</p><button class="btn" onclick="showSection('analyze')">Jetzt analysieren</button></div>`;return;}
+  const rev=[...history].reverse();
+  const bars=rev.map(h=>{const c=h.score>=75?'var(--green)':h.score>=50?'var(--yellow)':'var(--red)';return`<div class="ch-col"><div style="font-size:9px;font-weight:700;color:${c}">${h.score}</div><div class="ch-bar" style="background:${c};height:${(h.score/100)*72}px"></div></div>`;}).join('');
+  const cards=history.map(h=>`<div class="tr-card"><div style="font-size:20px;font-weight:800;font-family:'Playfair Display',serif;color:${h.score>=75?'var(--green)':h.score>=50?'var(--yellow)':'var(--red)'}">${h.score}</div><div style="font-size:10px;color:var(--indigo);margin-top:2px;font-weight:600">${SKIN_LABELS[h.skinType].split(' ')[0]}</div><div style="font-size:10px;color:var(--muted);margin-top:2px">${h.date}</div></div>`).join('');
+  let trend='';
+  if(history.length>=2){const d=history[0].score-history[1].score;const c=d>0?'var(--green)':d<0?'var(--red)':'var(--muted)';trend=`<div class="card-sm" style="margin-bottom:14px"><span style="font-size:12px;font-weight:700;color:${c}">📊 Trend: </span><span style="font-size:13px;color:var(--muted)">${d>0?'+'+d+' Punkte – weiter so! 🚀':d<0?d+' Punkte – check deine Routine! 💪':'Gleicher Score – dranbleiben! 🎯'}</span></div>`;}
+  el.innerHTML=`<div class="card ch-wrap" style="margin-bottom:12px">${bars}</div><div class="tr-scroll">${cards}</div>${trend}<div class="tc mt12"><button class="btn-out" onclick="history=[];localStorage.removeItem('sr_h');renderTracker();renderHist()">🗑 Verlauf löschen</button></div>`;
+}
+function loadBA(t,input){
+  const f=input.files[0];if(!f)return;
+  const rd=new FileReader();
+  rd.onload=e=>{document.getElementById(t==='before'?'bfSlot':'afSlot').innerHTML=`<img src="${e.target.result}" alt="${t}"/>`;localStorage.setItem('sr_ba_'+t,e.target.result);};
+  rd.readAsDataURL(f);
+}
+function renderBA(){['before','after'].forEach(t=>{const s=localStorage.getItem('sr_ba_'+t);if(s)document.getElementById(t==='before'?'bfSlot':'afSlot').innerHTML=`<img src="${s}" alt="${t}"/>`;});}
+function renderHist(){
+  const strip=document.getElementById('historyStrip'),row=document.getElementById('historyRow');
+  if(!history.length){strip.style.display='none';return;}
+  strip.style.display='block';
+  row.innerHTML=history.slice(0,6).map(h=>`<div class="hist-item"><div style="font-size:17px;font-weight:800;font-family:'Playfair Display',serif;color:${h.score>=75?'var(--green)':h.score>=50?'var(--yellow)':'var(--red)'}">${h.score}</div><div style="font-size:9px;color:var(--muted);margin-top:2px">${h.date}</div></div>`).join('');
+}
+
+// ══ INGREDIENTS ════════════════════════════════════════════════════════
+function setIF(f,btn){
+  ingFilter=f;
+  document.querySelectorAll('.fil-btn').forEach(b=>b.classList.remove('on'));
+  if(btn)btn.classList.add('on');
+  renderIng();
+}
+function renderIng(){
+  const search=(document.getElementById('ingSearch')?.value||'').toLowerCase();
+  let list=INGREDIENTS;
+  if(ingFilter==='good')list=list.filter(i=>i.safe);
+  if(ingFilter==='bad')list=list.filter(i=>!i.safe);
+  if(ingFilter==='oily')list=list.filter(i=>i.skin.includes('oily'));
+  if(ingFilter==='dry')list=list.filter(i=>i.skin.includes('dry'));
+  if(ingFilter==='sensitive')list=list.filter(i=>i.skin.includes('sensitive'));
+  if(ingFilter==='normal')list=list.filter(i=>i.skin.includes('normal'));
+  if(search)list=list.filter(i=>i.n.toLowerCase().includes(search)||i.d.toLowerCase().includes(search));
+  document.getElementById('ingGrid').innerHTML=list.map(ing=>{
+    const col=ing.s>=80?'var(--green)':ing.s>=50?'var(--yellow)':'var(--red)';
+    const circ=2*Math.PI*22;
+    const tbg=ing.safe?'var(--green-l)':'var(--red-l)';
+    const tc=ing.safe?'var(--green)':'var(--red)';
+    return`<div class="ing-card">
+      <div class="ing-ring">
+        <svg width="56" height="56" style="transform:rotate(-90deg)">
+          <circle cx="28" cy="28" r="22" fill="none" stroke="var(--light)" stroke-width="5"/>
+          <circle cx="28" cy="28" r="22" fill="none" stroke="${col}" stroke-width="5" stroke-linecap="round" stroke-dasharray="${(ing.s/100)*circ} ${circ}"/>
+        </svg>
+        <div class="ing-rnum" style="color:${col}">${ing.s}</div>
+      </div>
+      <div style="font-size:18px;margin-bottom:5px">${ing.e}</div>
+      <div class="ing-name">${ing.n}</div>
+      <div class="ing-desc">${ing.d}</div>
+      <div class="ing-tag" style="background:${tbg};color:${tc}">${ing.tag}</div>
+    </div>`;
+  }).join('');
+}
+
+// ══ TIPS ═══════════════════════════════════════════════════════════════
+function renderTips(){
+  document.getElementById('allTips').innerHTML=TIPS_DATA.map(t=>`<div class="tip-card"><div style="font-size:26px;margin-bottom:10px">${t.i}</div><div style="font-weight:700;font-size:13px;margin-bottom:4px">${t.t}</div><div style="font-size:12px;color:var(--muted);line-height:1.65">${t.d}</div></div>`).join('');
+  document.getElementById('rtGrid').innerHTML=Object.entries(ROUTINES).map(([type,r])=>`<div class="rt-card"><div style="font-weight:800;font-size:13px;margin-bottom:11px;color:var(--indigo)">${SKIN_LABELS[type]}</div><div style="font-size:10px;color:var(--muted);font-weight:600;letter-spacing:1px;text-transform:uppercase;margin-bottom:5px">☀️ Morgens</div>${r.morning.map(s=>`<div style="font-size:11px;color:var(--muted);margin-bottom:3px">• ${s}</div>`).join('')}<div style="font-size:10px;color:var(--muted);font-weight:600;letter-spacing:1px;text-transform:uppercase;margin-top:9px;margin-bottom:5px">🌙 Abends</div>${r.evening.slice(0,3).map(s=>`<div style="font-size:11px;color:var(--muted);margin-bottom:3px">• ${s}</div>`).join('')}</div>`).join('');
+}
+
+// ══ BLOG ═══════════════════════════════════════════════════════════════
+function renderBlog(){
+  document.getElementById('blogGrid').innerHTML=BLOG_POSTS.map(p=>`<div class="blog-card" onclick="alert('Artikel kommt bald! Folge @skinrate.de 🚀')"><div class="blog-thumb" style="background:${p.bg}">${p.e}</div><div class="blog-body"><div class="blog-tag">${p.tag}</div><div class="blog-title">${p.t}</div><div class="blog-exc">${p.ex}</div></div></div>`).join('');
+}
+
+function showErr(m){const el=document.getElementById('errorBox');if(m){el.textContent='⚠️ '+m;el.style.display='block';}else el.style.display='none';}
+
+// INIT
+updateFB();renderHist();
+if(localStorage.getItem('sr_email'))document.getElementById('emailCapture').style.display='none';
+</script>
+</body>
+</html>
